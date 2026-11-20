@@ -1,0 +1,16 @@
+fun add(a: Int, b: Int) -> Int {
+  return a + b
+}
+
+fun bump(value: inout Int, by delta: Int) {
+  &value += delta
+}
+
+public fun main() {
+  var score = add(10, 32)
+  bump(&score, by: 8)
+  precondition(score == 50)
+
+  // Uncomment to verify live LSP diagnostics in Zed:
+  let broken: Int = 1
+}

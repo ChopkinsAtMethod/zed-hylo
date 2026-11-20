@@ -1,0 +1,8 @@
+// Highlighting regression fixture
+fun add(a: Int, b: Int) -> Int {
+  return a + b
+}
+
+fun bump(value: inout Int) {
+  &value += add(1, 2)
+}

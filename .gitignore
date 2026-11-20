@@ -1,0 +1,6 @@
+/.DS_Store
+/hylo-v*-macos-arm64.tar.zst
+/zed-hylo/extension.wasm
+/zed-hylo/grammars/
+/zed-hylo/main
+/zed-hylo/target/

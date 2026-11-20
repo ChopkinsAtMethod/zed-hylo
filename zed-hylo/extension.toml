@@ -1,0 +1,15 @@
+id = "hylo"
+name = "Hylo"
+version = "0.0.1"
+schema_version = 1
+authors = ["Caleb H"]
+description = "Syntax highlighting and language server support for Hylo"
+repository = "https://github.com/ChopkinsAtMethod/zed-hylo"
+
+[language_servers.hylo-lsp]
+name = "Hylo Language Server"
+languages = ["Hylo"]
+
+[grammars.hylo]
+repository = "https://github.com/natsukagami/tree-sitter-hylo"
+rev = "494cbdff0d13cbc67348316af2efa0286dbddf6f"

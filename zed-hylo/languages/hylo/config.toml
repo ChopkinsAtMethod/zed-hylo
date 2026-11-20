@@ -1,0 +1,4 @@
+name = "Hylo"
+grammar = "hylo"
+path_suffixes = ["hylo"]
+line_comments = ["// "]
