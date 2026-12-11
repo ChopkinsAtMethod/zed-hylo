@@ -18,6 +18,7 @@ jobs:
           node-version: '22'
       - run: rustup target add wasm32-wasip2
       - run: cargo fmt --check
+      - run: cargo test --locked
       - run: cargo build --locked --release --target wasm32-wasip2
       - run: npm install --global tree-sitter-cli@0.22.6
       - run: python3 tests/check_highlights.py

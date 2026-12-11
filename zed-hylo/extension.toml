@@ -4,7 +4,7 @@ version = "0.0.1"
 schema_version = 1
 authors = ["Caleb H"]
 description = "Syntax highlighting and language server support for Hylo"
-repository = "https://github.com/ChopkinsAtMethod/zed-hylo"
+repository = "https://github.com/chhhopkins/zed-hylo"
 
 [language_servers.hylo-lsp]
 name = "Hylo Language Server"
