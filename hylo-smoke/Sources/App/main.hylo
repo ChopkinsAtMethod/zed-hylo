@@ -1,0 +1,8 @@
+import TextIO
+
+public fun main() {
+  writeLine(text: greeting())
+  let sample = utf8Sample()
+  writeLine(text: sample)
+  writeNumber(value: byteCount(text: sample))
+}

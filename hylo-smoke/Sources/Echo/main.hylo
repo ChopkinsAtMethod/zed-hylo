@@ -1,0 +1,24 @@
+import TextIO
+
+fun echoNextLine() -> Int {
+  var result = readLine()
+  var status = 0
+
+  if result.hasLine() {
+    var line = result.takeText()
+    writeLine(text: line)
+    // Explicitly consume the text before starting the next iteration.
+    _ = line
+    &status = 2
+  } else {
+    if !result.isEndOfInput() { &status = 1 }
+  }
+  return status
+}
+
+public fun main() -> Int32 {
+  var status = echoNextLine()
+  while status == 2 { &status = echoNextLine() }
+  if status == 0 { return 0 }
+  return 1
+}

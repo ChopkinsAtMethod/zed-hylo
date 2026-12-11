@@ -1,0 +1,46 @@
+[package]
+name = "hylo-smoke"
+version = "0.1.0"
+edition = "2024"
+publish = false
+autobins = false
+default-run = "hylo-smoke"
+
+[package.metadata.hylo.binaries]
+hylo-smoke = "App"
+hylo-smoke-checks = "AppTests"
+hylo-text-echo = "Echo"
+
+[package.metadata.hylo.modules.TextIO]
+sources = ["Sources/TextIO"]
+c-sources = ["Native/smokeio.c"]
+
+[package.metadata.hylo.modules.App]
+sources = ["Sources/App"]
+imports = ["TextIO"]
+
+[package.metadata.hylo.modules.AppTests]
+sources = ["Tests"]
+imports = ["TextIO"]
+
+[package.metadata.hylo.modules.Echo]
+sources = ["Sources/Echo"]
+imports = ["TextIO"]
+
+[build-dependencies]
+hylo-build = { path = "../hylo-build" }
+
+[[bin]]
+name = "hylo-smoke"
+path = "src/main.rs"
+test = false
+
+[[bin]]
+name = "hylo-smoke-checks"
+path = "src/checks.rs"
+test = false
+
+[[bin]]
+name = "hylo-text-echo"
+path = "src/echo.rs"
+test = false

@@ -1,0 +1,17 @@
+@extern_c_indirect("rust_text_sample")
+fun nativeText(_ sample: Int) -> Int
+
+@extern_c_indirect("rust_text_byte_count")
+fun nativeByteCount(_ id: Int) -> Int
+
+@extern_c_indirect("rust_text_read_line")
+fun nativeReadLine() -> Int
+
+@extern_c_indirect("rust_text_write_line")
+fun nativeWriteLine(_ id: Int) -> Int
+
+@extern_c_indirect("rust_text_release")
+fun nativeTextRelease(_ id: Int)
+
+@extern_c_indirect("smoke_write_number")
+fun nativeWriteNumber(_ value: Int) -> Int

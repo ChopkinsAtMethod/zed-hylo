@@ -1,0 +1,55 @@
+public struct Utf8Text is Deinitializable & Movable {
+  var id: Int
+  memberwise init
+
+  public fun deinit() sink {
+    if self.id > 0 { nativeTextRelease(id: self.id) }
+  }
+}
+
+fun loadText(_ sample: Int) -> Utf8Text {
+  var id = nativeText(sample: sample)
+  precondition(id != 0)
+  return Utf8Text(id: id)
+}
+
+/// A UTF-8 line, end of input, or a read failure.
+public struct ReadLineResult is Deinitializable {
+  var text: Utf8Text
+  memberwise init
+
+  public fun hasLine() -> Bool { self.text.id > 0 }
+
+  public fun isEndOfInput() -> Bool { self.text.id == 0 }
+
+  /// Consumes a successful read and transfers the text to the caller.
+  public fun takeText() sink -> Utf8Text {
+    precondition(self.hasLine())
+    return self.text
+  }
+
+  public fun deinit() sink { _ = self.text }
+}
+
+/// Reads a UTF-8 line from stdin and removes its line ending.
+public fun readLine() -> ReadLineResult {
+  ReadLineResult(text: Utf8Text(id: nativeReadLine()))
+}
+
+public fun greeting() -> Utf8Text { loadText(sample: 0) }
+
+public fun utf8Sample() -> Utf8Text { loadText(sample: 1) }
+
+public fun byteCount(_ text: Utf8Text) -> Int {
+  var count = nativeByteCount(id: text.id)
+  precondition(count >= 0)
+  return count
+}
+
+public fun writeLine(_ text: Utf8Text) {
+  precondition(nativeWriteLine(id: text.id) == 0)
+}
+
+public fun writeNumber(_ value: Int) {
+  precondition(nativeWriteNumber(value: value) == 0)
+}

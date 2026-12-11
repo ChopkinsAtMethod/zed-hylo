@@ -1,0 +1,6 @@
+import TextIO
+
+public fun main() {
+  precondition(byteCount(text: greeting()) == 12)
+  precondition(byteCount(text: utf8Sample()) == 5)
+}
