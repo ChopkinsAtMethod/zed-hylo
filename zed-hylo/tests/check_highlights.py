@@ -10,6 +10,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/highlights.hylo"
+MODERN_FIXTURE = ROOT / "tests/modern-highlights.hylo"
 QUERY = ROOT / "languages/hylo/highlights.scm"
 
 # The CLI reports zero-based rows. Check the function call and variable uses
@@ -26,25 +27,76 @@ EXPECTED = {
     (6, "(", "punctuation.bracket"),
     (6, ",", "punctuation.delimiter"),
     (6, ")", "punctuation.bracket"),
+    (9, "<", "punctuation.bracket"),
+    (9, ">", "punctuation.bracket"),
+    (13, "<", "punctuation.bracket"),
+    (13, ">", "punctuation.bracket"),
+    (14, "<", "operator"),
+    (14, ">", "operator"),
+}
+# The pinned grammar predates these constructs. Assert the recovery captures
+# separately from the fixture that is required to parse without errors.
+MODERN_EXPECTED = {
+    (1, "public", "attribute"),
+    (1, "struct", "keyword"),
+    (1, "PlanToken", "type"),
+    (1, "is", "keyword"),
+    (1, "Deinitializable", "trait"),
+    (1, "Deinitializable", "attribute"),
+    (1, "&", "operator"),
+    (1, "Movable", "trait"),
+    (6, "public", "attribute"),
+    (6, "struct", "keyword"),
+    (6, "PlanResult", "type"),
+    (6, "is", "keyword"),
+    (6, "Deinitializable", "trait"),
+    (6, "&", "operator"),
+    (6, "Movable", "trait"),
+    (6, "Copyable", "trait"),
+    (11, "struct", "keyword"),
+    (11, "Span", "type"),
+    (15, "given", "keyword"),
+    (15, "Span", "type"),
+    (15, "is", "keyword"),
+    (15, "Movable", "trait"),
+    (16, "auto", "keyword"),
+    (22, "extern_c_indirect", "attribute"),
+    (23, "allocateBytes", "function"),
+    (26, "Pointer", "type"),
+    (26, "<", "punctuation.bracket"),
+    (26, "UInt8", "type"),
+    (26, ">", "punctuation.bracket"),
+    (27, "self", "variable.special"),
+    (27, "is_inline", "function"),
+    (29, "while", "keyword"),
+    (29, "<", "operator"),
+    (30, "let", "keyword"),
+    (30, "byte", "variable"),
+    (31, "set", "keyword"),
+    (31, "as*", "keyword"),
+    (35, "yield", "keyword"),
+    (35, "result", "variable"),
 }
 CAPTURE = re.compile(r" - ([\w.]+), start: \((\d+), \d+\), .* text: `(.*)`$", re.MULTILINE)
 
 
-def check_highlights(grammar):
-    subprocess.run(["tree-sitter", "parse", "--quiet", FIXTURE], cwd=grammar, check=True)
+def check_highlights(grammar, fixture, expected, forbidden=()):
     output = subprocess.check_output(
-        ["tree-sitter", "query", "--captures", QUERY, FIXTURE], cwd=grammar, text=True
+        ["tree-sitter", "query", "--captures", QUERY, fixture], cwd=grammar, text=True
     )
     actual = {
         (int(row), token, category)
         for category, row, token in CAPTURE.findall(output)
     }
-    missing = EXPECTED - actual
-    if missing:
+    missing = expected - actual
+    unexpected = actual.intersection(forbidden)
+    if missing or unexpected:
         for row, token, category in sorted(missing):
-            print(f"{FIXTURE.name}:{row + 1}: expected {token!r} as @{category}", file=sys.stderr)
+            print(f"{fixture.name}:{row + 1}: expected {token!r} as @{category}", file=sys.stderr)
+        for row, token, category in sorted(unexpected):
+            print(f"{fixture.name}:{row + 1}: unexpected {token!r} as @{category}", file=sys.stderr)
         sys.exit(1)
-    print(f"Verified {len(EXPECTED)} highlight captures")
+    print(f"Verified {len(expected)} highlight captures in {fixture.name}")
 
 
 def main():
@@ -65,7 +117,12 @@ def main():
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
         if revision != grammar["rev"]:
             sys.exit(f"Expected grammar {grammar['rev']}, got {revision}")
-        check_highlights(checkout)
+        subprocess.run(["tree-sitter", "parse", "--quiet", FIXTURE], cwd=checkout, check=True)
+        check_highlights(checkout, FIXTURE, EXPECTED, {
+            (14, "<", "punctuation.bracket"),
+            (14, ">", "punctuation.bracket"),
+        })
+        check_highlights(checkout, MODERN_FIXTURE, MODERN_EXPECTED)
 
 
 if __name__ == "__main__":

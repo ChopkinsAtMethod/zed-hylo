@@ -1,0 +1,39 @@
+// Hylo 0.0.9 declarations that require recovery in the pinned grammar.
+public struct PlanToken is Deinitializable & Movable {
+  let id: Int
+  memberwise init
+}
+
+public struct PlanResult is Deinitializable & Movable & Copyable {
+  public let token: PlanToken
+  memberwise init
+}
+
+struct Span {
+  let count: Int
+}
+
+given Span is Movable {
+  fun take_value(from source: sink Span) auto {
+    set { &self.count = source.count }
+    inout { &self.count = source.count }
+  }
+}
+
+@extern_c_indirect("m0_alloc")
+fun allocateBytes(_ size: Int) -> Int
+
+extension String {
+  subscript null_terminated() -> Pointer<UInt8> {
+    if self.is_inline() {
+      var i = 0
+      while i < 1 {
+        let byte = Builtin.address(of: i)
+        set x = byte as* set UInt8
+        &i += 1
+      }
+      let result = Pointer<UInt8>(value: 0)
+      yield result
+    }
+  }
+}

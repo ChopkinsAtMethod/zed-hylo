@@ -55,7 +55,7 @@
 
 ; Trait Decl
 "trait" @keyword
-(trait_head name: (identifier) @type)
+(trait_head name: (identifier) @attribute @trait)
 (associated_type_decl name: (identifier) @type)
 (associated_type_decl "=" @operator)
 
@@ -84,12 +84,14 @@
 
 ; Generics
 ;; Decls
+(generic_clause "<" @punctuation.bracket ">" @punctuation.bracket)
 (generic_type_parameter "@type" @attribute)
 (generic_type_parameter name: (identifier) @type)
 (generic_type_parameter "variadic" @attribute)
 (generic_value_parameter "@value" @attribute)
 (generic_value_parameter name: (identifier) @variable.parameter)
 ;; Uses
+(static_argument_list "<" @punctuation.bracket ">" @punctuation.bracket)
 (static_argument ["@type" "@value"] @attribute)
 
 ; Statements
@@ -119,7 +121,7 @@
 (assignment_operator) @operator
 (prefix_operator) @operator
 (postfix_operator) @operator
-(type_casting_expr operator: (_) @keyword)
+(type_casting_expr operator: ["as" "as!" "as*"] @keyword)
 ;; Inout
 (inout_expr "&" @keyword)
 ;; Compound Expr
@@ -168,7 +170,7 @@
 ;;; Type paths
 (name_type_expr selector: (selector identifier: (identifier_expr (identifier) @type)))
 ;; Conformance Lenses
-(conformance_lens_type_expr trait: (identifier) @type)
+(conformance_lens_type_expr trait: (identifier) @attribute @trait)
 ;; Tuple Types
 (tuple_type_expr "{" @punctuation.bracket)
 (tuple_type_expr "}" @punctuation.bracket)
@@ -191,7 +193,10 @@
 (value_constraint_expr "@value" @attribute)
 (equality_constraint "==" @operator)
 (trait_composition "&"* @operator)
-(trait_composition (name_type_expr (selector identifier: (identifier_expr (identifier) @type)) .))
+(trait_composition
+  (name_type_expr (selector identifier: (identifier_expr (identifier) @attribute @trait))))
+(conformance_list
+  (name_type_expr (selector identifier: (identifier_expr (identifier) @attribute @trait))))
 
 ; Modifier
 (access_modifier) @attribute
@@ -205,3 +210,66 @@
 ((single_line_comment) @comment.doc (#match? @comment.doc "^///(\\s*$|\\s+.*)"))
 (block_comment)       @comment
 (pragma_expr)         @keyword
+
+; Hylo 0.0.9 syntax recovered as identifiers by the pinned grammar.
+; Limit these patterns to error recovery so ordinary identifiers keep their
+; normal captures. The grammar still uses "type" and "conformance".
+(ERROR "public" @attribute)
+
+; The older subscript signature expects ":" where modern Hylo uses "->".
+; Recovery can leave the result type directly under ERROR or inside a parameter.
+; A wildcard allows the recovered ERROR child, which parameter_decl cannot
+; contain in a valid parse.
+(ERROR
+  (subscript_head)
+  . (ERROR ")" (prefix_operator) @_arrow)
+  . (identifier) @type
+  . (ERROR "<" @punctuation.bracket . (identifier) @type . ">" @punctuation.bracket "{")
+  (#eq? @_arrow "->"))
+
+(ERROR
+  (subscript_head)
+  . (ERROR ")" (prefix_operator) @_arrow)
+  . (_
+    label: (identifier) @type
+    (ERROR "<" @punctuation.bracket . (identifier) @type . ">" @punctuation.bracket "{"))
+  (#eq? @_arrow "->"))
+
+(ERROR
+  (identifier) @keyword
+  (#any-of? @keyword "let" "set" "while" "yield"))
+
+(ERROR
+  (identifier) @_introducer
+  . (identifier) @variable
+  (#any-of? @_introducer "let" "yield"))
+
+(ERROR
+  "if" . (identifier) @variable.special "." . (identifier) @function "("
+  (#eq? @variable.special "self"))
+
+(ERROR
+  (identifier) @keyword
+  . (identifier) @type
+  (#any-of? @keyword "struct" "given"))
+
+(ERROR
+  (identifier) @_declaration
+  . (identifier)
+  . (identifier) @keyword
+  . (identifier) @attribute @trait
+  ("&" @operator . (identifier) @attribute @trait)*
+  (#any-of? @_declaration "struct" "given")
+  (#eq? @keyword "is"))
+
+(ERROR
+  . (identifier) @keyword .
+  (#eq? @keyword "auto"))
+
+; An annotation can be recovered separately after a closing brace.
+(ERROR
+  (ERROR) @_at
+  . (identifier) @attribute
+  . (simple_string)
+  (#eq? @_at "@")
+  (#eq? @attribute "extern_c_indirect"))
