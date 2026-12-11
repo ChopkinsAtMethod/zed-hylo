@@ -55,7 +55,7 @@
 
 ; Trait Decl
 "trait" @keyword
-(trait_head name: (identifier) @attribute @trait)
+(trait_head name: (identifier) @attribute @preproc @trait)
 (associated_type_decl name: (identifier) @type)
 (associated_type_decl "=" @operator)
 
@@ -170,7 +170,7 @@
 ;;; Type paths
 (name_type_expr selector: (selector identifier: (identifier_expr (identifier) @type)))
 ;; Conformance Lenses
-(conformance_lens_type_expr trait: (identifier) @attribute @trait)
+(conformance_lens_type_expr trait: (identifier) @attribute @preproc @trait)
 ;; Tuple Types
 (tuple_type_expr "{" @punctuation.bracket)
 (tuple_type_expr "}" @punctuation.bracket)
@@ -194,9 +194,9 @@
 (equality_constraint "==" @operator)
 (trait_composition "&"* @operator)
 (trait_composition
-  (name_type_expr (selector identifier: (identifier_expr (identifier) @attribute @trait))))
+  (name_type_expr (selector identifier: (identifier_expr (identifier) @attribute @preproc @trait))))
 (conformance_list
-  (name_type_expr (selector identifier: (identifier_expr (identifier) @attribute @trait))))
+  (name_type_expr (selector identifier: (identifier_expr (identifier) @attribute @preproc @trait))))
 
 ; Modifier
 (access_modifier) @attribute
@@ -257,8 +257,8 @@
   (identifier) @_declaration
   . (identifier)
   . (identifier) @keyword
-  . (identifier) @attribute @trait
-  ("&" @operator . (identifier) @attribute @trait)*
+  . (identifier) @attribute @preproc @trait
+  ("&" @operator . (identifier) @attribute @preproc @trait)*
   (#any-of? @_declaration "struct" "given")
   (#eq? @keyword "is"))
 
